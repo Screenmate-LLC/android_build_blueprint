@@ -274,8 +274,12 @@ func evaluateOperator(scope *Scope, operator rune, left, right Expression) (Expr
 
 	if _, ok := l.(*Select); !ok {
 		if _, ok := r.(*Select); ok {
-			// Promote l to a select so we can add r to it
+			// Promote l to a select so we can add r to it. Carry over l's
+			// position so that errors referring to the promoted select (e.g.
+			// assigning it to a non-configurable property) point at the real
+			// source location instead of "<input>".
 			l = &Select{
+				KeywordPos: l.Pos(),
 				Cases: []*SelectCase{{
 					Value: l,
 				}},
